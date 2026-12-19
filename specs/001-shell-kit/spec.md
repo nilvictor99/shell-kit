@@ -83,6 +83,28 @@ Como mantenedor, quiero un `quickstart.md` y checks automáticos, para probar qu
 - Los tests usan fixtures temporales bajo `/tmp/opencode`.
 - No se usan rutas del usuario final en los contratos.
 
+### US7 — Reinstalación consciente (P2)
+
+Como usuario, quiero que el instalador detecte una instalación previa y me pregunte qué hacer, para no sobrescribir cambios sin querer.
+
+**Criterios**
+- Detecta instalación si existe vault, puntero, manifest o entrada en config (incluso instalación parcial).
+- Con TTY: menú `1) Reinstalar/actualizar`, `2) Mantener como está`, `3) Desinstalar` (default `2`).
+- Sin TTY: no reinstala; implica uso de `--force`, `--keep` o `--uninstall`.
+- `--dry-run` respeta la decisión y no modifica nada.
+- Dos ejecuciones sin `--force` no duplican entrada en config.
+
+### US8 — Actualizar paquetes locales (P2)
+
+Como usuario, quiero detectar cambios en un paquete local mantenido manualmente y actualizarlo sin publicar en npm ni escribir comandos largos.
+
+**Criterios**
+- `--check` compara archivos del origen con el destino y reporta pendientes.
+- `--update` aplica solo lo cambiado; con TTY pide confirmación.
+- `--dry-run` previsualiza sin escribir.
+- `--list` lista instalaciones `vendor/<name>/` detectadas.
+- Funciona sin Node (modo `copy`) y con gestor (modo `package`).
+
 ## Fuera de alcance
 
 - Publicar paquetes en npm.

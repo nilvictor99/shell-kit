@@ -1,6 +1,6 @@
 # shell-kit
 
-Conjunto de 9 skills para que los agentes de OpenCode creen scripts `sh` estables, modulares y fáciles de usar: instaladores, launchers de inicio y utilidades. El usuario ejecuta un comando corto y elige en un menú; no memoriza rutas largas.
+Conjunto de 10 skills para que los agentes de OpenCode creen scripts `sh` estables, modulares y fáciles de usar: instaladores, launchers de inicio, utilidades y actualizadores. El usuario ejecuta un comando corto y elige en un menú; no memoriza rutas largas.
 
 ## Instalación global
 
@@ -16,7 +16,19 @@ Instala:
 - Registro: entrada en `~/.config/opencode/opencode.jsonc`
 - Manifest: `~/.config/opencode/skill-libraries/.skiss-installed-shell-kit.json`
 
-Reinstalar es idempotente. Para quitarlo:
+Si ya estaba instalado (o hay una instalación parcial), el instalador lo detecta:
+
+- **Con terminal interactiva**: muestra un menú — `1) Reinstalar/actualizar`, `2) Mantener como está` (default), `3) Desinstalar`.
+- **Sin TTY** (agente/CI): no reinstala; indica cómo forzar la decisión.
+
+```sh
+sh install.sh --force       # reinstalar/actualizar sin preguntar
+sh install.sh --keep        # mantener la instalación previa, sin cambios
+sh install.sh --uninstall   # quitar el conjunto
+sh install.sh --dry-run     # previsualizar sin escribir
+```
+
+Reinstalar con `--force` es idempotente: no duplica la entrada en la config. Para quitarlo:
 
 ```sh
 sh /home/victor/skiss/shell-kit/install.sh --uninstall
@@ -32,7 +44,7 @@ sh /home/victor/skiss/shell-kit/install.sh --uninstall
 @sh-interactive-menu          # otra skill específica
 ```
 
-Skills específicas: `sh-script-foundations`, `sh-cli-parameters`, `sh-project-detection`, `sh-interactive-menu`, `sh-installer-patterns`, `sh-safety-idempotency`, `sh-testing-validation`, `sh-templates-examples`.
+Skills específicas: `sh-script-foundations`, `sh-cli-parameters`, `sh-project-detection`, `sh-interactive-menu`, `sh-installer-patterns`, `sh-updater-local`, `sh-safety-idempotency`, `sh-testing-validation`, `sh-templates-examples`.
 
 ## Flujo corto (sin comando largo)
 
@@ -98,6 +110,22 @@ sh /home/victor/skiss/shell-kit/examples/start-app.sh --to /home/victor/app/omni
 ```
 
 Ofrece `dev`, `build` y `preview` usando el gestor detectado.
+
+## Actualizar paquetes locales (`update.sh`)
+
+Para paquetes mantenidos manualmente y no publicados en npm (como `decor-kit`):
+
+```sh
+sh /home/victor/skiss/shell-kit/templates/updater.sh --check --to /ruta/a/mi-app
+sh /home/victor/skiss/shell-kit/templates/updater.sh --update --to /ruta/a/mi-app
+sh /home/victor/skiss/shell-kit/templates/updater.sh --update --dry-run --to /ruta/a/mi-app
+sh /home/victor/skiss/shell-kit/examples/decor-kit-style-update.sh --check --to /ruta/a/mi-app
+```
+
+- `--check`: compara archivos del origen con `vendor/<name>/` (modo `copy`) y avisa si hay cambios.
+- `--update`: aplica solo los archivos cambiados; con terminal pide confirmación.
+- `--dry-run`: previsualiza sin escribir.
+- `--list`: lista instalaciones `vendor/<name>/` detectadas bajo `~/app`, `~/projects`, etc.
 
 ## Parámetros comunes
 

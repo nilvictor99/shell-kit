@@ -68,9 +68,28 @@
 - [x] T023 [US6] Implement `shell-kit/tests/run-tests.sh` covering syntax, `--list`, dry-run, real copy install, uninstall and idempotent config.
 - [x] T024 [US6] Update `shell-kit/specs/001-shell-kit/quickstart.md` to match the final script names and fixture paths.
 
+## Phase 9: User Story 7 — Reinstalación consciente (P2)
+
+**Goal**: detectar instalación previa y preguntar antes de reinstalar.  
+**Independent test**: segunda ejecución sin TTY no reinstala; menú con TTY ofrece 1/2/3; `--force` y `--uninstall` funcionan sin preguntar.
+
+- [x] T026 [US7] Add `--check` detection to `shell-kit/scripts/install_skill_library.py` for vault, pointer, manifest and config entry.
+- [x] T027 [US7] Add previous-install menu and `--force`/`--keep` handling to `shell-kit/install.sh`.
+- [x] T028 [US7] Extend `shell-kit/tests/run-tests.sh`, `README.md`, `quickstart.md` and `contracts/skill-library-installer-contract.md` with the decision flow.
+
+## Phase 10: User Story 8 — Actualizar paquetes locales (P2)
+
+**Goal**: detectar y aplicar cambios en paquetes locales mantenidos manualmente.  
+**Independent test**: `--check` detecta archivo modificado en origen; `--update` lo aplica; `--dry-run` no escribe.
+
+- [x] T029 [P] [US8] Create `shell-kit/skills/sh-updater-local/SKILL.md` with update rules from `specs/001-shell-kit/contracts/updater-contract.md`.
+- [x] T030 [US8] Implement `shell-kit/templates/updater.sh` with `--check`, `--update`, `--list`, `--dry-run`, `--uninstall` for `copy` and `package` modes.
+- [x] T031 [US8] Create `shell-kit/examples/decor-kit-style-update.sh` adapting `templates/updater.sh` to the decor-kit case.
+- [x] T032 [US8] Extend `shell-kit/tests/run-tests.sh`, `README.md`, `quickstart.md` with the update flow.
+
 ## Final Phase: Polish & Cross-Cutting Concerns
 
-- [x] T025 Validate docs/contracts consistency and mark tasks complete in `shell-kit/specs/001-shell-kit/tasks.md`.
+- [x] T033 Validate docs/contracts consistency and mark tasks complete in `shell-kit/specs/001-shell-kit/tasks.md`.
 
 ## Dependencies
 
@@ -86,7 +105,9 @@ T001
  ├─ T011..T016 (paralelas tras T001)
  ├─ T017 ── T019
  ├─ T020 ── T021 ── T022 ── T023
- └─ T023 ── T024 ── T025
+ ├─ T023 ── T024 ── T025
+ ├─ T026 ── T027 ── T028 ── T025
+ └─ T029 ── T030 ── T031 ── T032 ── T033
 ```
 
 US1 y US2 son independientes entre sí salvo por `lib/common.sh`. US3 y US4 pueden avanzar en paralelo tras el setup. US5 depende solo del listado final de skills. US6 depende de todas las piezas ejecutables.
@@ -106,10 +127,16 @@ T007, T010, T019, T022
 # Ola 4
 T023, T024
 
+# Ola 5
+T029, T030
+
+# Ola 6
+T031, T032
+
 # Cierre
-T025
+T033
 ```
 
 ## Implementation Strategy
 
-**MVP**: US1 + US2 + US5. Entrega un menú corto, un instalador estable y la instalación global del conjunto. Después se agregan US3 (skills de reglas), US4 (plantillas) y US6 (tests). Cada fase deja el proyecto usable y verificable.
+**MVP**: US1 + US2 + US5. Entrega un menú corto, un instalador estable y la instalación global del conjunto. Después se agregan US3 (skills de reglas), US4 (plantillas), US6 (tests), US7 (reinstalación consciente) y US8 (actualización de paquetes locales). Cada fase deja el proyecto usable y verificable.

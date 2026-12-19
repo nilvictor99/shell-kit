@@ -24,6 +24,13 @@ sh /home/victor/skiss/shell-kit/install.sh   # segunda vez: idempotente
 
 Esperado: vault con skills, puntero `shell-kit-suite`, una sola entrada del vault en config, manifest `.skiss-installed-shell-kit.json`.
 
+Si ya existía una instalación, la segunda ejecución muestra el menú `1) Reinstalar/actualizar`, `2) Mantener como está`, `3) Desinstalar` (default `2`). Sin TTY no reinstala y sugiere `--force`, `--keep` u `--uninstall`:
+
+```sh
+sh /home/victor/skiss/shell-kit/install.sh --force
+sh /home/victor/skiss/shell-kit/install.sh --keep
+```
+
 Para probar sin tocar tu config real:
 
 ```sh
@@ -91,7 +98,30 @@ sh -n /home/victor/skiss/shell-kit/install.sh
 
 Esperado: sin salida y código 0.
 
-## 7. Desinstalar el conjunto
+## 7. Actualizar un paquete local (modo copy)
+
+```sh
+APP=/tmp/opencode/skiss-shell-kit-tests/projects/app-demo
+SRC=/tmp/opencode/skiss-shell-kit-tests/origen-decor-kit
+cp -R /home/victor/skiss/shell-kit/examples/fixture-package "$SRC"
+
+sh /home/victor/skiss/shell-kit/examples/decor-kit-style-update.sh \
+  --source "$SRC" --copy --to "$APP"
+
+# simula un cambio en el paquete local
+echo 'export const CAMBIO = 1;' >> "$SRC/index.js"
+
+sh /home/victor/skiss/shell-kit/examples/decor-kit-style-update.sh \
+  --source "$SRC" --check --to "$APP"
+sh /home/victor/skiss/shell-kit/examples/decor-kit-style-update.sh \
+  --source "$SRC" --update --dry-run --to "$APP"
+sh /home/victor/skiss/shell-kit/examples/decor-kit-style-update.sh \
+  --source "$SRC" --update --to "$APP"
+```
+
+Esperado: `--check` detecta `index.js` cambiado; `--update` lo aplica.
+
+## 8. Desinstalar el conjunto
 
 ```sh
 sh /home/victor/skiss/shell-kit/install.sh --uninstall

@@ -129,12 +129,32 @@ def remove_config_entry(config: Path, vault: Path, dry: bool) -> bool:
     return True
 
 
+def installed_markers(config_dir: Path):
+    vault = config_dir / "skill-libraries" / LIBRARY
+    pointer = config_dir / "skills" / POINTER_NAME
+    manifest = config_dir / "skill-libraries" / f".skiss-installed-{LIBRARY}.json"
+    config = config_dir / "opencode.jsonc"
+    marks = []
+    if vault.exists():
+        marks.append("vault")
+    if pointer.exists():
+        marks.append("puntero")
+    if manifest.exists():
+        marks.append("manifest")
+    if config.exists() and str(vault) in config.read_text(encoding="utf-8"):
+        marks.append("config")
+    return marks
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", required=True, type=Path)
     parser.add_argument("--config-dir", type=Path)
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--uninstall", action="store_true")
+    parser.add_argument("--force", action="store_true", help="aceptado; el script sh ya resolvió la decisión")
+    parser.add_argument("--keep", action="store_true", help="aceptado; el script sh ya resolvió la decisión")
+    parser.add_argument("--check", action="store_true", help="imprime yes/no si hay instalación previa")
     args = parser.parse_args()
 
     root = args.root.expanduser().resolve()
@@ -143,6 +163,13 @@ def main() -> None:
     pointer = config_dir / "skills" / POINTER_NAME
     config = config_dir / "opencode.jsonc"
     manifest = config_dir / "skill-libraries" / f".skiss-installed-{LIBRARY}.json"
+
+    if args.check:
+        marks = installed_markers(config_dir)
+        print("yes" if marks else "no")
+        if marks:
+            print(f"  marcadores: {', '.join(marks)}", file=sys.stderr)
+        return
 
     skills = skill_dirs(root)
     entries = [(p.name, skill_description(p)) for p in skills]
